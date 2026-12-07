@@ -71,7 +71,7 @@ function AdminHistory() {
             customerId: customerId === "all" ? undefined : customerId,
             staffId: staffId === "all" ? undefined : staffId,
             packageId: packageId === "all" ? undefined : packageId,
-            from: from ? new Date(from).toISOString() : undefined,
+            from: from ? new Date(from + "T00:00:00").toISOString() : undefined,
             to: to ? new Date(to + "T23:59:59").toISOString() : undefined,
           },
         });
