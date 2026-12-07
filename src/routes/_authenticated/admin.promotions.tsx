@@ -117,8 +117,12 @@ function PromotionsAdmin() {
 
   const save = async () => {
     if (!form.name.trim()) return toast.error("Name is required");
-    if (new Date(form.end_date) < new Date(form.start_date))
-      return toast.error("End date must be after start date");
+    const startMs = new Date(form.start_date).getTime();
+    const endMs = new Date(form.end_date).getTime();
+    if (!form.start_date || !form.end_date || Number.isNaN(startMs) || Number.isNaN(endMs)) {
+      return toast.error("Start date and end date are required");
+    }
+    if (endMs < startMs) return toast.error("End date must be after start date");
     setSaving(true);
     try {
       const payload = {

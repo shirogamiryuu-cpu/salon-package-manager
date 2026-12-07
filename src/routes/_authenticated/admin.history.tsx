@@ -72,7 +72,7 @@ function AdminHistory() {
             staffId: staffId === "all" ? undefined : staffId,
             packageId: packageId === "all" ? undefined : packageId,
             from: from ? new Date(from + "T00:00:00").toISOString() : undefined,
-            to: to ? new Date(to + "T23:59:59").toISOString() : undefined,
+            to: to ? new Date(to + "T23:59:59.999").toISOString() : undefined,
           },
         });
         setRows(data as Row[]);

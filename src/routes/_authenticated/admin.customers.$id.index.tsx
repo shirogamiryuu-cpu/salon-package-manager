@@ -104,6 +104,9 @@ function CustomerDetail() {
   const [assignSoldBy, setAssignSoldBy] = useState<Set<string>>(new Set());
   const [assignPurchaseDate, setAssignPurchaseDate] = useState<Date | undefined>(undefined);
   const [purchaseDateOpen, setPurchaseDateOpen] = useState(false);
+  const assignBackdated =
+    assignPurchaseDate !== undefined &&
+    assignPurchaseDate.toDateString() !== new Date().toDateString();
   const [staffOpts, setStaffOpts] = useState<StaffOpt[]>([]);
   const [depositFor, setDepositFor] = useState<any | null>(null);
   const [depositAmountInput, setDepositAmountInput] = useState<string>("");
@@ -180,7 +183,7 @@ function CustomerDetail() {
     if (!pickId) return;
     try {
       let purchaseDate: string | undefined;
-      if (assignPurchaseDate) {
+      if (assignBackdated && assignPurchaseDate) {
         const d = new Date(assignPurchaseDate);
         d.setHours(12, 0, 0, 0);
         purchaseDate = d.toISOString();
@@ -638,10 +641,13 @@ function CustomerDetail() {
                     </PopoverContent>
                   </Popover>
                   <div className="flex items-center gap-2 pt-0.5 text-[11px]">
-                    {assignPurchaseDate ? (
+                    {assignBackdated ? (
                       <button
                         type="button"
-                        onClick={() => setAssignPurchaseDate(undefined)}
+                        onClick={() => {
+                          setAssignPurchaseDate(undefined);
+                          setPurchaseDateOpen(false);
+                        }}
                         className="text-primary hover:underline font-medium"
                       >
                         Reset to today
@@ -1150,7 +1156,10 @@ function CustomerDetail() {
                         <span className="text-muted-foreground">·</span>
                         <button
                           type="button"
-                          onClick={() => setDeductDate(undefined)}
+                          onClick={() => {
+                            setDeductDate(undefined);
+                            setDeductDateOpen(false);
+                          }}
                           className="text-primary hover:underline font-medium"
                         >
                           Today
