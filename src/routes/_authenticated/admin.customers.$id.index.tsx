@@ -622,6 +622,7 @@ function CustomerDetail() {
                         mode="single"
                         selected={assignPurchaseDate ?? new Date()}
                         defaultMonth={assignPurchaseDate ?? new Date()}
+                        endMonth={new Date()}
                         captionLayout="dropdown"
                         disabled={{ after: new Date() }}
                         onSelect={(day) => {
@@ -1125,6 +1126,7 @@ function CustomerDetail() {
                         mode="single"
                         selected={deductDate ?? new Date()}
                         defaultMonth={deductDate ?? new Date()}
+                        endMonth={new Date()}
                         captionLayout="dropdown"
                         disabled={{ after: new Date() }}
                         onSelect={(day) => {
