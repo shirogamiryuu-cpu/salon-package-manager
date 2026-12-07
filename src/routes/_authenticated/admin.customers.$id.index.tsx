@@ -179,6 +179,12 @@ function CustomerDetail() {
   const doAssign = async () => {
     if (!pickId) return;
     try {
+      let purchaseDate: string | undefined;
+      if (assignPurchaseDate) {
+        const d = new Date(assignPurchaseDate);
+        d.setHours(12, 0, 0, 0);
+        purchaseDate = d.toISOString();
+      }
       const res: any = await assign({
         data: {
           customerId: id,
@@ -187,7 +193,7 @@ function CustomerDetail() {
           depositAmount: assignDepositNum,
           totalPrice: totalAmount,
           soldByStaffIds: [...assignSoldBy],
-          purchaseDate: assignPurchaseDate?.toISOString(),
+          purchaseDate,
         },
       });
       toast.success(res?.merged ? "Added to existing package" : "Package assigned");
@@ -310,9 +316,8 @@ function CustomerDetail() {
     }
     let sessionDate: string | undefined;
     if (deductBackdated && deductDate) {
-      const now = new Date();
       const d = new Date(deductDate);
-      d.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), 0);
+      d.setHours(12, 0, 0, 0);
       sessionDate = d.toISOString();
     }
     setDeducting(true);
