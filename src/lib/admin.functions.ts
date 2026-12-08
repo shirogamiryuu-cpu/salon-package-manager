@@ -132,20 +132,18 @@ export const useSession = async (a: {
     variantPrice !== null ? variantPrice : pkgPrice > 0 ? pkgPrice : Math.round(unit * 100) / 100;
   const priceApplied = mp !== null ? mp : basePrice;
 
-  const { data: log, error: lErr } = await supabase
-    .from("usage_logs")
-    .insert({
-      customer_package_id: d.customerPackageId,
-      admin_id: adminId,
-      variant_id: resolvedVariantId,
-      variant_label: variantLabel,
-      price_applied: priceApplied,
-      used_at: usedAt,
-    })
-    .select("id")
-    .single();
-  if (lErr || !log) {
-    throw new Error(lErr?.message ?? "Failed to record session");
+  const logId = crypto.randomUUID();
+  const { error: lErr } = await supabase.from("usage_logs").insert({
+    id: logId,
+    customer_package_id: d.customerPackageId,
+    admin_id: adminId,
+    variant_id: resolvedVariantId,
+    variant_label: variantLabel,
+    price_applied: priceApplied,
+    used_at: usedAt,
+  });
+  if (lErr) {
+    throw new Error(lErr.message);
   }
 
   const { error: uErr } = await supabase
@@ -180,7 +178,7 @@ export const useSession = async (a: {
     if (validStaffIds.length > 0) {
       await supabase
         .from("session_staff")
-        .insert(validStaffIds.map((staff_user_id) => ({ usage_log_id: log.id, staff_user_id })));
+        .insert(validStaffIds.map((staff_user_id) => ({ usage_log_id: logId, staff_user_id })));
 
       if (cp.package_id) {
         const [{ data: settingsRows }, { data: rulesRows }] = await Promise.all([
@@ -240,7 +238,7 @@ export const useSession = async (a: {
             const amount = Math.round(((revenue * pct) / 100) * 100) / 100;
             return {
               staff_user_id,
-              usage_log_id: log.id,
+              usage_log_id: logId,
               package_id: cp.package_id,
               commission_rule_id: null,
               session_revenue: revenue,
@@ -258,7 +256,7 @@ export const useSession = async (a: {
 
           return {
             staff_user_id,
-            usage_log_id: log.id,
+            usage_log_id: logId,
             package_id: cp.package_id,
             commission_rule_id: bestRule.id,
             session_revenue: revenue,
